@@ -305,9 +305,15 @@ core.register_on_player_receive_fields(function(player, formname, fields)
                         return
                     end
                 end
+                local player_inventory = player:get_inventory()
+                local item_stack = ItemStack(shop_items[shop_item_id].item_string)
+                if not player_inventory:room_for_item("main", item_stack) then
+                    core.chat_send_player(player_name, "Your inventory is full.")
+                    return
+                end
+
                 if (players_coins[player_name] >= shop_items[shop_item_id].price) or players_is_dev_mode[player_name] then
-                    local player_inventory = player:get_inventory()
-                    player_inventory:add_item("main", shop_items[shop_item_id].item_string)
+                    player_inventory:add_item("main", item_stack)
                     if players_is_dev_mode[player_name] ~= true then
                         players_coins[player_name] = players_coins[player_name] -
                             shop_items[shop_item_id].price
