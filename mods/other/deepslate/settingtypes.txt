@@ -1,0 +1,8 @@
+# The toughness level of deepslate-related blocks, for survival difficulty
+deepslate.level (Toughness level) int 0 0 32767
+
+# If this is enabled, items will have names consistent with MineClone instead of Minetest Game.
+deepslate.use_mcl_names (Use MineClone naming scheme) bool false
+
+# If this is enabled, items will have crafting recipes consistent with MineClone instead of Minetest Game.
+deepslate.use_mcl_recipes (Use MineClone crafting recipes) bool false
