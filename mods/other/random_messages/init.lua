@@ -6,6 +6,7 @@ arsdragonfly@gmail.com
 
 local MAP_SUBMISSION_URL = "https://discord.gg/JxQuyTHEjQ"
 local DISCORD_SERVER = "https://discord.gg/JxQuyTHEjQ"
+local REPO_URL = "https://codeberg.org/Luanti-JMA-group/jma-capturetheflag"
 
 local S = core.get_translator(core.get_current_modname())
 
@@ -129,8 +130,9 @@ local messages = {
 	"Use /e to send emojis into the air",
 	"Having problems exiting the game? Use /kickme to get disconnected from the server",
 	"Want to check match status? Type /match to see current mode, map details, and teams info",
-	"Want to enter Elysium? Heal 100 HP and capture 1 flag to unlock access for 24 hours! Check progress with /eprogress",
+	"Want to enter Elysium? Heal 50 HP and capture 1 flag to unlock access for 24 hours! Check progress with /eprogress",
 	"Is the voting pop-up window annoying? You can disable it in the settings tab of your inventory.",
+	S("Want to keep up with the latest updates? Check the game repository on Codeberg: @1", REPO_URL),
 
 	--Security & rules related messages
 	"Use /rules to read the server rules",
