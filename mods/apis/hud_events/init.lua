@@ -191,10 +191,24 @@ local function show_quick_hud_event(player, huddef)
 	end)
 end
 
+local function clear_hud_event_queue(channel, pname, queue)
+	if hud_queues[channel][pname] == queue then
+		hud_queues[channel][pname] = nil
+	end
+end
+
 local function handle_hud_events(player, channel)
 	local pname = player:get_player_name()
+	local queue = hud_queues[channel][pname]
+	if not queue then
+		return
+	end
 
-	local huddef = table.remove(hud_queues[channel][pname].e, 1)
+	local huddef = table.remove(queue.e, 1)
+	if not huddef then
+		clear_hud_event_queue(channel, pname, queue)
+		return
+	end
 	local event_name = "hud_event_" .. tostring(channel)
 
 	if not hud:exists(player, event_name) then
@@ -213,25 +227,37 @@ local function handle_hud_events(player, channel)
 		})
 	end
 
-	hud_queues[channel][pname].t = core.after(HUD_SHOW_TIME, function()
-		player = core.get_player_by_name(pname)
-
-		if player then
-			hud:change(player, event_name, { text = "" })
-
-			hud_queues[channel][pname].t = core.after(HUD_SHOW_NEXT_TIME, function()
-				player = core.get_player_by_name(pname)
-
-				if player then
-					if #hud_queues[channel][pname].e >= 1 then
-						handle_hud_events(player, channel)
-					else
-						hud:remove(player, event_name)
-						hud_queues[channel][pname] = nil
-					end
-				end
-			end)
+	queue.t = core.after(HUD_SHOW_TIME, function()
+		if hud_queues[channel][pname] ~= queue then
+			return
 		end
+
+		local online_player = core.get_player_by_name(pname)
+		if not online_player or not hud:exists(online_player, event_name) then
+			clear_hud_event_queue(channel, pname, queue)
+			return
+		end
+
+		hud:change(online_player, event_name, { text = "" })
+
+		queue.t = core.after(HUD_SHOW_NEXT_TIME, function()
+			if hud_queues[channel][pname] ~= queue then
+				return
+			end
+
+			online_player = core.get_player_by_name(pname)
+			if not online_player or not hud:exists(online_player, event_name) then
+				clear_hud_event_queue(channel, pname, queue)
+				return
+			end
+
+			if #queue.e >= 1 then
+				handle_hud_events(online_player, channel)
+			else
+				hud:remove(online_player, event_name)
+				clear_hud_event_queue(channel, pname, queue)
+			end
+		end)
 	end)
 end
 
