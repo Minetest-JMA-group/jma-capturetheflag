@@ -133,6 +133,7 @@ local messages = {
 	"Want to enter Elysium? Heal 50 HP and capture 1 flag to unlock access for 24 hours! Check progress with /eprogress",
 	"Is the voting pop-up window annoying? You can disable it in the settings tab of your inventory.",
 	S("Want to keep up with the latest updates? Check the game repository on Codeberg: @1", REPO_URL),
+	S("On your account's birthday (same day and month you registered) you'll receive a special Penguin Hat!"),
 
 	--Security & rules related messages
 	"Use /rules to read the server rules",

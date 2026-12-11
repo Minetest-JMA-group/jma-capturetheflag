@@ -483,3 +483,4 @@ end
 include("inv_tab.lua")
 include("graves.lua")
 include("ranking_reset.lua")
+include("birthday.lua")
