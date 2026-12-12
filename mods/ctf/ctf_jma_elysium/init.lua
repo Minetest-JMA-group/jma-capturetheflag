@@ -561,7 +561,7 @@ end
 
 ctf_jma_elysium.register_map("main", {
 	file = ctf_jma_elysium.modpath .. "/maps/jma_elysium_hub.mts",
-	-- Bounds are auto-detected from the .mts header (226 x 124 x 222)
+	size = { x = 226, y = 124, z = 222 },
 	map_offset = { x = 0, y = -1, z = 0 },
 	pos = { x = 0, y = 500, z = 0 },
 	spawn = { x = 115, y = 21, z = 111 },

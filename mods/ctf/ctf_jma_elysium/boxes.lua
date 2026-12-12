@@ -2770,6 +2770,7 @@ end)
 -- fappy1
 ctf_jma_elysium.register_box_template("island", {
 	file = ctf_jma_elysium.modpath .. "/maps/jma_elysium_pvpbox1.mts",
+	size = { x = 42, y = 35, z = 48 },
 	respawns = {
 		{ x = 22, y = 16, z = 16 },
 		{ x = 22, y = 16, z = 31 },
@@ -2780,6 +2781,7 @@ ctf_jma_elysium.register_box_template("island", {
 -- Unknown
 ctf_jma_elysium.register_box_template("oldely", {
 	file = ctf_jma_elysium.modpath .. "/maps/jma_elysium_old.mts",
+	size = { x = 101, y = 38, z = 120 },
 	respawns = {
 		{ x = 50, y = 1, z = 55 },
 		{ x = 50, y = 1, z = 67 },
@@ -2796,6 +2798,7 @@ ctf_jma_elysium.register_box_template("oldely", {
 -- Loki
 ctf_jma_elysium.register_box_template("box", {
 	file = ctf_jma_elysium.modpath .. "/maps/jma_elysium_box.mts",
+	size = { x = 25, y = 16, z = 25 },
 	respawns = {
 		{ x = 21, y = 1, z = 12 },
 		{ x = 3, y = 1, z = 12 },
@@ -2806,6 +2809,7 @@ ctf_jma_elysium.register_box_template("box", {
 -- BastiGHGler and julia
 ctf_jma_elysium.register_box_template("farm", {
 	file = ctf_jma_elysium.modpath .. "/maps/jma_elysium_farm.mts",
+	size = { x = 119, y = 28, z = 64 },
 	respawns = {
 		{ x = 13, y = 8, z = 35 },
 		{ x = 104,  y = 8, z = 29 },
