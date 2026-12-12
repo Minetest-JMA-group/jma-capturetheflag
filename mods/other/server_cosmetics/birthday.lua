@@ -7,6 +7,15 @@ local function is_account_birthday(reg_time)
 		return false
 	end
 
+	local reg_year = tonumber(os.date("%Y", reg_time))
+	local current_year = tonumber(os.date("%Y", os.time()))
+
+	-- The account must be at least one year old: an account created today would
+	-- otherwise match its own creation date and be treated as a birthday.
+	if not reg_year or not current_year or reg_year >= current_year then
+		return false
+	end
+
 	return os.date("%m-%d", reg_time) == os.date("%m-%d", os.time())
 end
 
@@ -30,8 +39,7 @@ core.register_on_joinplayer(function(player)
 
 	core.chat_send_player(pname,
 		"Happy account birthday! A " .. core.colorize("#ffa500", "Penguin Hat") ..
-		" has been added to your cosmetics to celebrate " ..
-		os.date("%Y", reg_time) .. ". Enjoy!")
+		" has been added to your cosmetics. Enjoy!")
 
 	core.log("action", "[server_cosmetics] Granted penguin_hat birthday cosmetic to " .. pname ..
 		" (account created " .. os.date("%Y-%m-%d", reg_time) .. ")")
