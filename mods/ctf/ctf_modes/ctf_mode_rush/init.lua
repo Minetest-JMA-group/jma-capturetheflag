@@ -907,3 +907,5 @@ rush_api.get_match_id = function()
 	return state.match_id
 end
 rush_api._state = state
+
+ctf_core.include_files("chat.lua")

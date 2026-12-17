@@ -1,8 +1,8 @@
 ctf_chat = {}
 local callbacks = {}
 local prefix_callbacks = {}
+local chat_message_handlers = {}
 local colorize = core.colorize
-local SPECTATOR_CHAT_COLOR = "#8f7bb9"
 
 core.override_chatcommand("msg", {
 	privs = { shout = true },
@@ -116,7 +116,11 @@ function ctf_chat.register_prefix(priority, func)
 	end)
 end
 
-local function format_prefixes(name, pteam_color)
+---Returns the list of non-empty prefixes for a player, ordered by priority.
+---@param name string
+---@param pteam_color string|nil
+---@return string[]
+function ctf_chat.get_prefixes(name, pteam_color)
 	local prefixes = {}
 
 	for _, cb in ipairs(prefix_callbacks) do
@@ -126,91 +130,31 @@ local function format_prefixes(name, pteam_color)
 		end
 	end
 
-	return table.concat(prefixes, " ")
+	return prefixes
 end
 
-local function elysium_format_chat_message(name, message)
-	-- 1 index is staff ranks
-	local prefix = prefix_callbacks[1].func(name, "white") or ""
-
-	local tag = "Elysium"
-	local ctx = ctf_jma_elysium.players[name]
-	if ctx and ctx.box then
-		tag = "Elysium-box" .. ctx.box
-	end
-
-	return joinStrings(
-		core.colorize("#5a6d93", "[" .. tag .. "]:"),
-		prefix,
-		"<" .. name .. ">:",
-		" ",
-		message
-	)
+local function format_prefixes(name, pteam_color)
+	return table.concat(ctf_chat.get_prefixes(name, pteam_color), " ")
 end
 
-local function rush_spectator_format_chat_message(name, message)
-	local prefixes = format_prefixes(name, "white")
-	return joinStrings(
-		core.colorize(SPECTATOR_CHAT_COLOR, "[Spectators]:"),
-		prefixes,
-		"<" .. name .. ">:",
-		" ",
-		message
-	)
+---Register a handler that may consume a chat message.
+---Lower priority numbers run first. Returning true consumes the message.
+---@param priority integer
+---@param func fun(name: string, message: string): boolean|nil
+function ctf_chat.register_on_chat_message(priority, func)
+	table.insert(chat_message_handlers, { priority = priority, func = func })
+	table.sort(chat_message_handlers, function(a, b)
+		return a.priority < b.priority
+	end)
 end
 
 core.register_on_chat_message(function(name, message)
-	local rush_api = rawget(_G, "ctf_mode_rush")
-
-	if rush_api and rush_api.is_spectator and rush_api.is_spectator(name) then
-		if filter_caps then
-			message = filter_caps.parse(name, message)
+	for _, handler in ipairs(chat_message_handlers) do
+		if handler.func(name, message) then
+			return true
 		end
-
-		core.log("action", string.format("[CHAT/Spectator] <%s>: %s", name, message))
-
-		local formatted_msg = rush_spectator_format_chat_message(name, message)
-		core.chat_send_all(formatted_msg)
-
-		return true
-	end
-
-	local el_players = ctf_jma_elysium and ctf_jma_elysium.players
-	if el_players and el_players[name] then
-		core.log("action", string.format("[Elysium Chat]: <%s>: %s", name, message))
-		local formatted_msg = elysium_format_chat_message(name, message)
-
-		for target, _ in pairs(el_players) do
-			core.chat_send_player(target, formatted_msg)
-		end
-		return true
 	end
 end)
-
-core.register_chatcommand("g", {
-	params = "msg",
-	description = "Send a message to the global chat",
-	privs = { interact = true, shout = true },
-	func = function(name, message)
-		if message:trim() == "" then
-			return false, "You cannot send an empty message"
-		end
-
-		if filter_caps then
-			message = filter_caps.parse(name, message)
-		end
-
-		core.log("action", string.format("[Global Chat]: <%s>: %s", name, message))
-
-		if ctf_jma_elysium and ctf_jma_elysium.players[name] then
-			core.chat_send_all(elysium_format_chat_message(name, message))
-			return true, "Message sent to the global chat."
-		end
-
-		core.chat_send_all(core.format_chat_message(name, message))
-		return true, "Message sent to the global chat."
-	end,
-})
 
 -- Main chat message formatting function
 ---@diagnostic disable-next-line: duplicate-set-field

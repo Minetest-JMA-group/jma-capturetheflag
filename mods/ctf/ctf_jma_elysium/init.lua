@@ -662,4 +662,4 @@ core.register_chatcommand("el_reset", {
 	end,
 })
 
-ctf_core.include_files("things.lua", "map_utils.lua", "elysium_access.lua", "boxes.lua")
+ctf_core.include_files("things.lua", "map_utils.lua", "elysium_access.lua", "boxes.lua", "chat.lua")
