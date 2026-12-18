@@ -366,6 +366,7 @@ core.register_on_leaveplayer(function(player)
 		hatted[pname]:remove()
 		hatted[pname] = nil
 	end
+	server_cosmetics.no_entity_attach[pname] = nil
 end)
 
 ctf_api.register_on_new_match(function()

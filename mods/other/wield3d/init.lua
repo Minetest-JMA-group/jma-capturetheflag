@@ -108,7 +108,10 @@ core.register_on_joinplayer(function(player)
 		end
 	end)
 end)
-core.register_on_leaveplayer(wield3d.remove_wielditem)
+core.register_on_leaveplayer(function(player)
+	wield3d.remove_wielditem(player)
+	wield3d.no_entity_attach[player:get_player_name()] = nil
+end)
 
 
 ctf_settings.register("wield3d:use_old_wielditem_display", {

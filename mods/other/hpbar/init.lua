@@ -158,4 +158,5 @@ end)
 core.register_on_leaveplayer(function(player)
 	local pname = player:get_player_name()
 	hpbar.remove_hpbar(pname)
+	hpbar.no_entity_attach[pname] = nil
 end)

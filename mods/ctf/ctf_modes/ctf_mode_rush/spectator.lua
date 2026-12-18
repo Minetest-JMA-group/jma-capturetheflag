@@ -181,17 +181,20 @@ local function unvanish(player)
 		show_on_minimap = true,
 	})
 
-	player:set_nametag_attributes({
-		text = player_name,
-	})
-
 	player_api.set_model(player, "character.b3d", true)
 end
 
 function spectator.disable_vanish(player)
 	local name = player:get_player_name()
 	player:hud_set_hotbar_itemcount(DEFAULT_HOTBAR_SIZE)
-	if state.vanish_active[name] then
+	-- Restore not only when vanish tracking is still set, but also when any
+	-- attachment flag was left behind (e.g. after a disconnect or state reset).
+	local was_vanished = state.vanish_active[name]
+		or playertag.no_entity_attach[name]
+		or hpbar.no_entity_attach[name]
+		or server_cosmetics.no_entity_attach[name]
+		or wield3d.no_entity_attach[name]
+	if was_vanished then
 		unvanish(player)
 		player:set_detach()
 		player:set_camera({ mode = "first" })

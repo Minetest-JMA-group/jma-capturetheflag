@@ -345,6 +345,9 @@ core.register_on_joinplayer(function(player)
 end)
 
 core.register_on_leaveplayer(function(player)
+	local name = player:get_player_name()
 	playertag.remove_entity_tag(player)
-	players[player:get_player_name()] = nil
+	players[name] = nil
+	-- Do not let a vanished-state flag survive the player's session.
+	playertag.no_entity_attach[name] = nil
 end)
