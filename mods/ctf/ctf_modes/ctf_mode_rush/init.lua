@@ -687,6 +687,10 @@ ctf_modebase.register_mode("rush", {
 		features.on_leaveplayer(player)
 	end,
 	on_dieplayer = function(player, reason)
+		if not ctf_modebase.match_started then
+			return
+		end
+
 		local pname = player:get_player_name()
 		local team = ctf_teams.get(pname)
 
