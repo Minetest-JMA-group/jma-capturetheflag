@@ -392,7 +392,7 @@ local function restore_all_players()
 	end
 	for _, player in ipairs(core.get_connected_players()) do
 		local name = player:get_player_name()
-		spectator.restore_privs(player)
+		spectator.restore_state(player)
 		spectator.disable_vanish(player)
 		restore_player_max_hp(player)
 		if state.initial_team[name] then
@@ -637,7 +637,7 @@ ctf_modebase.register_mode("rush", {
 		state.alive_players[new_team] = state.alive_players[new_team] or {}
 		state.alive_players[new_team][pname] = true
 
-		spectator.restore_privs(player)
+		spectator.restore_state(player)
 		spectator.disable_vanish(player)
 		spectator.reassign_team_spectators(new_team)
 		timer.update_round_huds()
@@ -844,9 +844,8 @@ end)
 
 core.register_on_joinplayer(function(player)
 	local name = player:get_player_name()
-	spectator.restore_legacy_privs(player)
 	if is_elysium_player(name) then
-		spectator.restore_privs(player)
+		spectator.restore_state(player)
 		spectator.disable_vanish(player)
 		state.eliminated[name] = nil
 		state.participants[name] = nil
@@ -861,7 +860,7 @@ core.register_on_joinplayer(function(player)
 		or not state.match_id
 		or spec_state.match ~= state.match_id
 	then
-		spectator.restore_privs(player)
+		spectator.restore_state(player)
 		return
 	end
 

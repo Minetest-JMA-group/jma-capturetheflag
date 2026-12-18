@@ -1,28 +1,11 @@
 local spectator = {}
 
--- Constants & storage
--- The spectator state lives in player metadata. The old modstorage key is only
--- read on join, to restore privileges saved before the metadata migration.
-local LEGACY_SPEC_KEY = "ctf_mode_rush:spectator_state"
-local legacy_storage = core.get_mod_storage()
-local SPECTATOR_META_KEY = "ctf_mode_rush:is_spectator"
+-- Constants
 local SPECTATOR_STATE_META_KEY = "ctf_mode_rush:spectator_state"
 local SPECTATOR_INFO_FORMNAME = "ctf_mode_rush:spectator_info"
 local SPECTATOR_INFO_META_KEY = "ctf_mode_rush:hide_spectator_info"
 local SPECTATOR_INFO_CHECKBOX = "ctf_mode_rush_spectator_hide"
 
--- Privileges are only ever touched through these helpers. Only the managed
--- privileges are snapshotted, modified and restored; everything else is left
--- alone.
-local SPECTATOR_PRIVS = {
-	fly = true,
-	noclip = true,
-}
--- Privileges back to these values when no snapshot is available
-local DEFAULT_PRIVS = {
-	fly = false,
-	noclip = false,
-}
 -- Spectators only need the teleport item, so the hotbar is shrunk to one slot
 local SPECTATOR_HOTBAR_SIZE = 1
 local DEFAULT_HOTBAR_SIZE = 8
@@ -101,53 +84,6 @@ function spectator.set_spectator_state(player, data)
 	end
 	meta:set_string(SPECTATOR_STATE_META_KEY, core.serialize(data))
 end
-local function set_spectator_flag(player, enabled)
-	player:get_meta():set_int(SPECTATOR_META_KEY, enabled and 1 or 0)
-end
-local function has_spectator_flag(player)
-	return player:get_meta():get_int(SPECTATOR_META_KEY) == 1
-end
-
--- Privilege management
-local function log_priv_state(name, context)
-	core.log("action", string.format(
-		"[ctf_mode_rush] %s: privs of %s: %s",
-		context,
-		name,
-		core.privs_to_string(core.get_player_privs(name), ", ")
-	))
-end
--- Returns the managed privileges that differ from `target`, together with the
--- original values. `snapshot[priv] = true` means "the player had the priv",
--- `false` means "the player did not have it".
-local function collect_priv_changes(privs, target)
-	local changes, snapshot = {}, {}
-	for priv, value in pairs(target) do
-		local current = privs[priv] == true
-		if current ~= value then
-			changes[priv] = value
-			snapshot[priv] = current
-		end
-	end
-	return changes, snapshot
-end
--- Applies `values` on top of the current privileges. Only keys present in
--- `values` are touched, so unmanaged privileges are preserved.
-local function apply_priv_changes(name, values, context)
-	if next(values) == nil then return end
-
-	log_priv_state(name, context)
-	local privs = core.get_player_privs(name)
-	for priv, value in pairs(values) do
-		if value then
-			privs[priv] = true
-		else
-			privs[priv] = nil
-		end
-	end
-	core.set_player_privs(name, privs)
-end
-
 -- Helper utilities
 local function get_player_score(pname)
 	if recent_rankings then
@@ -269,20 +205,15 @@ local function apply_vanish(player)
 	state.vanish_active[name] = true
 end
 
--- Team / privilege helpers
+-- Team helpers
 local function remove_player_from_team(name)
 	ctf_teams.remove_online_player(name)
 	ctf_teams.player_team[name] = nil
 end
-function spectator.restore_privs(player)
-	local existing = spectator.get_spectator_state(player)
-	if not existing and not has_spectator_flag(player) then return end
-
-	local snapshot = existing and existing.privs or DEFAULT_PRIVS
-	apply_priv_changes(player:get_player_name(), snapshot, "spectator restore")
+function spectator.restore_state(player)
+	if not spectator.get_spectator_state(player) then return end
 
 	player:hud_set_hotbar_itemcount(DEFAULT_HOTBAR_SIZE)
-	set_spectator_flag(player, false)
 	spectator.set_spectator_state(player, nil)
 end
 local function spectator_set_inv(player)
@@ -302,21 +233,10 @@ function spectator.make_spectator(player)
 	end
 	timer.update_round_huds()
 	state.eliminated[pname] = true
-	-- snapshot only the managed privileges that actually change
-	local existing = spectator.get_spectator_state(player)
-	local privs = core.get_player_privs(pname)
-	local changes, snapshot = collect_priv_changes(privs, SPECTATOR_PRIVS)
-	-- keep the original snapshot when the spectator state already exists
-	if existing and existing.privs then
-		snapshot = existing.privs
-	end
 	spectator.set_spectator_state(player, {
 		match = state.match_id,
-		privs = snapshot,
 		team = state.initial_team[pname],
 	})
-	set_spectator_flag(player, true)
-	apply_priv_changes(pname, changes, "spectator enter")
 	remove_player_from_team(pname)
 	player:set_detach()
 	apply_vanish(player)
@@ -347,31 +267,6 @@ function spectator.for_each_spectator(cb)
 	for pname, elim in pairs(state.eliminated) do
 		if elim then cb(pname) end
 	end
-end
-
--- Legacy modstorage compatibility: restores privileges saved by older
--- versions, which kept the whole privilege table in modstorage.
-function spectator.restore_legacy_privs(player)
-	local meta = player:get_meta()
-	if meta:get_int(SPECTATOR_META_KEY) == 1 then return end
-	if meta:get_string(SPECTATOR_STATE_META_KEY) ~= "" then return end
-
-	local name = player:get_player_name()
-	local key = LEGACY_SPEC_KEY .. ":" .. name
-	local raw = legacy_storage:get_string(key)
-	if raw == "" then return end
-
-	legacy_storage:set_string(key, "")
-	local legacy = core.deserialize(raw)
-	if not legacy.privs then return end
-
-	-- The saved table is the original privilege set, so the value of each
-	-- managed privilege is taken from it and applied to the current set.
-	local values = {}
-	for priv in pairs(SPECTATOR_PRIVS) do
-		values[priv] = legacy.privs[priv] == true
-	end
-	apply_priv_changes(name, values, "spectator legacy restore")
 end
 
 -- Public API
