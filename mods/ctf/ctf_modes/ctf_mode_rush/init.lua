@@ -432,9 +432,16 @@ ctf_modebase.register_mode("rush", {
 	vote_title_suffix = " (Test Phase)",
 	on_prevote = function()
 		-- Active only on weekends (Saturday and Sunday), unless overridden
-		-- with /wannarush on.
+		-- with /wannarush. Values: 0 = weekend only, 1 = every day, 2 = disabled.
+		local setting = storage:get_int(STORAGE_KEY)
+		if setting == 2 then
+			return false
+		end
+		if setting == 1 then
+			return true
+		end
 		local today = tonumber(os.date("%w"))
-		return storage:get_int(STORAGE_KEY) == 1 or today == 0 or today == 6
+		return today == 0 or today == 6
 	end,
 	vote_max_rounds = 5,
 	treasures = {
@@ -932,9 +939,22 @@ core.register_chatcommand("wannarush", {
 			storage:set_int(STORAGE_KEY, 0)
 			return true, "Weekend mode"
 		end
+		if mode == "disable" then
+			storage:set_int(STORAGE_KEY, 2)
+			return true, "Rush mode disabled"
+		end
 
-		return true, "Rush mode is currently: "
-			.. (storage:get_int(STORAGE_KEY) == 1 and "Every day" or "Weekend only") ..
-			".\n" .. "Usage: /wannarush [on|off]"
+		local setting = storage:get_int(STORAGE_KEY)
+		local status
+		if setting == 2 then
+			status = "Disabled"
+		elseif setting == 1 then
+			status = "Every day"
+		else
+			status = "Weekend only"
+		end
+
+		return true, "Rush mode is currently: " .. status
+			.. ".\n" .. "Usage: /wannarush [on|off|disable]"
 	end,
 })

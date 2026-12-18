@@ -17,11 +17,16 @@ local STORAGE_KEY = "chaos_weekend_mode"
 
 ctf_modebase.register_mode("chaos", {
 	on_prevote = function()
-		local today = tonumber(os.date("%w"))
-		if storage:get_int(STORAGE_KEY) == 1 or today == 0 or today == 6 then
+		-- Values: 0 = weekend only, 1 = every day, 2 = disabled.
+		local setting = storage:get_int(STORAGE_KEY)
+		if setting == 2 then
+			return false
+		end
+		if setting == 1 then
 			return true
 		end
-		return false
+		local today = tonumber(os.date("%w"))
+		return today == 0 or today == 6
 	end,
 	vote_label = core.colorize("orange", "(Test Phase)"),
 	hp_regen = 4,
@@ -212,9 +217,22 @@ core.register_chatcommand("wannachaos", {
 			storage:set_int(STORAGE_KEY, 0)
 			return true, "Weekend mode"
 		end
+		if mode == "disable" then
+			storage:set_int(STORAGE_KEY, 2)
+			return true, "Chaos mode disabled"
+		end
 
-		return true, "Chaos mode is currently: "
-			.. (storage:get_int(STORAGE_KEY) == 1 and "Every day" or "Weekend only") ..
-			".\n" .. "Usage: /wannachaos [on|off]"
+		local setting = storage:get_int(STORAGE_KEY)
+		local status
+		if setting == 2 then
+			status = "Disabled"
+		elseif setting == 1 then
+			status = "Every day"
+		else
+			status = "Weekend only"
+		end
+
+		return true, "Chaos mode is currently: " .. status
+			.. ".\n" .. "Usage: /wannachaos [on|off|disable]"
 	end,
 })
