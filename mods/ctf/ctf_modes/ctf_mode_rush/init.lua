@@ -4,8 +4,11 @@ local features = ctf_modebase.features(rankings, recent_rankings)
 local old_bounty_reward_func = ctf_modebase.bounties.bounty_reward_func
 local old_get_next_bounty = ctf_modebase.bounties.get_next_bounty
 
+local storage = core.get_mod_storage()
+local STORAGE_KEY = "rush_weekend_mode"
+
 local MAX_REVIVES = 1
-local LAST_SURVIVOR_MAX_HP = 60
+local LAST_SURVIVOR_MAX_HP = 80
 
 local modpath = core.get_modpath(core.get_current_modname())
 local timer = dofile(modpath .. "/timer.lua")
@@ -428,8 +431,10 @@ ctf_modebase.register_mode("rush", {
 	end,
 	vote_title_suffix = " (Test Phase)",
 	on_prevote = function()
-		-- NOTE: Mode disabled --
-		return false
+		-- Active only on weekends (Saturday and Sunday), unless overridden
+		-- with /wannarush on.
+		local today = tonumber(os.date("%w"))
+		return storage:get_int(STORAGE_KEY) == 1 or today == 0 or today == 6
 	end,
 	vote_max_rounds = 5,
 	treasures = {
@@ -912,3 +917,24 @@ end
 rush_api._state = state
 
 ctf_core.include_files("chat.lua")
+
+core.register_chatcommand("wannarush", {
+	privs = { dev = true },
+	func = function(name, param)
+		local args = param:split(" ")
+		local mode = args[1] or ""
+
+		if mode == "on" then
+			storage:set_int(STORAGE_KEY, 1)
+			return true, "Every day mode"
+		end
+		if mode == "off" then
+			storage:set_int(STORAGE_KEY, 0)
+			return true, "Weekend mode"
+		end
+
+		return true, "Rush mode is currently: "
+			.. (storage:get_int(STORAGE_KEY) == 1 and "Every day" or "Weekend only") ..
+			".\n" .. "Usage: /wannarush [on|off]"
+	end,
+})
