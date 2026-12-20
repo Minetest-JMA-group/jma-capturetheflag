@@ -405,7 +405,7 @@ local function restore_all_players()
 	end
 	for _, player in ipairs(core.get_connected_players()) do
 		local name = player:get_player_name()
-		-- Do not touch Elysium plyers.
+		-- Do not touch Elysium player.
 		if not is_elysium_player(name) then
 			spectator.restore_state(player)
 			spectator.disable_vanish(player)
