@@ -211,5 +211,17 @@ return {
 		texture = "character_dark_amethyst.png",
 		private = true,
 	},
+    [53] = {
+		name = "The Grinch",
+		author = "fappy1",
+		texture = "character_the_grinch.png",
+		private = true,
+	},
+	[54] = {
+		name = "Mrs. Claus",
+		author = "fappy1",
+		texture = "character_mrs_claus.png",
+		private = true,
+	}
 	-- Add new skins here with higher IDs (max 199) --
 }

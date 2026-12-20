@@ -1,4 +1,8 @@
-if os.date("%m") ~= "12" then return end
+if xmas_event.is_event_active then
+	dofile(core.get_modpath("winterize") .. "/textures.lua")
+end
+
+if tonumber(os.date("%m")) ~= 12 then return end
 
 winterize = {}
 
@@ -76,7 +80,7 @@ ctf_api.register_on_new_match(function()
 
 		local snow_place_blacklist = {
 			"ctf_map:", "default:snow", "doors:", "ctf_teams:", "default:fence",
-			"stairs:", "walls:", "default:mese_post", "xpanes:",
+				"stairs:", "walls:", "default:mese_post", "xpanes:", "xmas_event:",
 		}
 		local SNOW_ID = core.get_content_id("default:snow")
 		local ICE_ID = core.get_content_id("winterize:ice")

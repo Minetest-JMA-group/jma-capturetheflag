@@ -1,10 +1,11 @@
 unused_args = false
 
 globals = {
-	"snow", "winterize",
-	"minetest", "throwable_snow", "default",
-	"ctf_teams", "hud_events", "skybox",
-	"ctf_settings",
+	"snow", "winterize", "xmas_event",
+	"minetest", "core", "throwable_snow", "default",
+	"ctf_teams", "hud_events", "skybox", "mhud",
+	"ctf_settings", "seasonal_shop", "ctf_jma_elysium",
+	"ctf_core", "skins", "algorithms",
 }
 
 read_globals = {
@@ -24,6 +25,7 @@ read_globals = {
 	"PseudoRandom",
 	"ctf_map",
 	"ctf_api",
+	"ctf_modebase",
 
 	-- Testing
 	"describe",

@@ -1,0 +1,13 @@
+xmas_event
+==========
+
+Code: MIT.
+
+Media:
+* Christmas tree model (models/xmas_event_tree.obj) and texture
+  (textures/xmas_event_tree.png): WTFPL by ExeterDad (2014), taken from the
+  "christmastree" Minetest mod.
+* Present recolours (*_present_<colour>_*.png): based on the winterize present
+  textures, CC0 Universal by LoneWolfHT.
+* Trophy present textures (*_present_stolen_*.png) and the coin texture:
+  CC0.

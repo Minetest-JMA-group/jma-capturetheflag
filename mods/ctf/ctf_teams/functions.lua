@@ -219,3 +219,21 @@ function ctf_teams.get_all_team_players()
 
 	return result
 end
+
+--- Broadcast a HUD event to the members of the given teams.
+--- @param teams Team[] Array of team names
+--- @param def table|string HUD event definition (same as `hud_events.new()`)
+function ctf_teams.hud_events_broadcast(teams, def)
+	local sent = {}
+	for _, team in ipairs(teams) do
+		for _, pname in ipairs(ctf_teams.get_team_members(team)) do
+			if not sent[pname] then
+				sent[pname] = true
+				local player = core.get_player_by_name(pname)
+				if player then
+					hud_events.new(player, def)
+				end
+			end
+		end
+	end
+end

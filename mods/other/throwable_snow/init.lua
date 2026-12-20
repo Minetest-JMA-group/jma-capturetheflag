@@ -60,3 +60,8 @@ grenades.register_grenade("throwable_snow:snowball", {
 })
 
 core.override_item("default:snow", {drop = "throwable_snow:snowball 2"})
+
+-- The hard snowball is only available during the Christmas event.
+if xmas_event.is_event_active then
+	dofile(core.get_modpath("throwable_snow") .. "/hard_snowball.lua")
+end

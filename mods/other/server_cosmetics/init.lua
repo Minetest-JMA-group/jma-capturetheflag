@@ -65,13 +65,30 @@ server_cosmetics = {
 					bumpy = {x = 1, y = 14},
 					falling = {x = 15, y = 23},
 				},
-				_date_start = 2021,
+                _date_start = 2021,
+				_combine = "christmas",
 				["2021"] = {"server_cosmetics_santa_hat.png"},
 				["2022"] = {"server_cosmetics_santa_hat.png^(server_cosmetics_santa_hat_overlay.png^[multiply:green)"},
 				["2023"] = {"server_cosmetics_santa_hat.png^(server_cosmetics_santa_hat_overlay.png^[multiply:purple)"},
 				["2024"] = {"server_cosmetics_santa_hat.png^(server_cosmetics_santa_hat_overlay.png^[multiply:blue)"},
-                ["2025"] = { "server_cosmetics_santa_hat.png^(server_cosmetics_santa_hat_overlay.png^[multiply:blue)" },
+				["2025"] = {"server_cosmetics_santa_hat.png^(server_cosmetics_santa_hat_overlay.png^[multiply:blue)"},
 				["2026"] = { "server_cosmetics_santa_hat_2026.png" },
+			},
+
+			reindeer_antlers = {
+				_prefix = "Wear ",
+				_description = "Reindeer Antlers",
+				_model = "server_cosmetics_reindeer_antlers.obj",
+				_static = true,
+				_combine = "christmas",
+				_preview_rot = {350, 345},
+				_preview_rot_offset = {y = 180},
+				_preview_shift = {x = 0, y = -1.6},
+				_preview_scale = 0.72,
+				_anims = {
+					idle = {x = 1, y = 1},
+				},
+				["normal"] = {"server_cosmetics_reindeer_antlers.png"},
 			},
 
 			map_creator_helmet = {
@@ -105,6 +122,7 @@ server_cosmetics = {
 					falling = {x = 33, y = 41},
 				},
 				_date_start = 2022,
+				_combine = "halloween",
 				["2022"] = {"server_cosmetics_hallows_hat.png^(server_cosmetics_hallows_hat_overlay.png^[multiply:#333)"},
 				["2023"] = {"server_cosmetics_hallows_hat.png^(server_cosmetics_hallows_hat_overlay.png^[multiply:purple)"},
 				["2024"] = {"server_cosmetics_hallows_hat.png^(server_cosmetics_hallows_hat_overlay.png^[multiply:red)"},
@@ -198,6 +216,204 @@ function server_cosmetics.get_variant_visual(cdef, worn)
 	return model, static
 end
 
+--- Returns true if the given name refers to a head-area cosmetic (entity model or headwear overlay).
+local function is_head_cosmetic(name)
+	return server_cosmetics.cosmetics.entity_cosmetics[name] ~= nil or
+		server_cosmetics.cosmetics.headwear[name] ~= nil
+end
+
+--- Returns the list of combine groups for a worn cosmetic entry.
+-- The flag `_combine` holds either a single group name or a list/set of group
+-- names. Cosmetics sharing AT LEAST ONE group name may be worn together. The
+-- flag is looked up on the worn variant first (so it can be set per variant),
+-- falling back to the cosmetic's registration table entry.
+local function get_combine_groups(name, entry)
+	local value
+	if type(entry) == "table" and entry._combine ~= nil then
+		value = entry._combine
+	else
+		local cdef = server_cosmetics.cosmetics.entity_cosmetics[name] or
+			server_cosmetics.cosmetics.headwear[name]
+		value = cdef and cdef._combine
+	end
+
+	local groups, seen = {}, {}
+
+	local function add(group)
+		if group == nil or group == false then return end
+		group = tostring(group)
+		if not seen[group] then
+			seen[group] = true
+			groups[#groups + 1] = group
+		end
+	end
+
+	if type(value) == "table" then
+		for key, flag in pairs(value) do
+			if type(key) == "number" then
+				-- Array form: { "christmas", "winter" }
+				add(flag)
+			elseif flag == true then
+				-- Set form: { christmas = true, winter = true }
+				add(key)
+			end
+		end
+	else
+		-- Single group name: "christmas"
+		add(value)
+	end
+
+	return groups
+end
+
+--- Two cosmetics may be worn together only if they share at least one `_combine` group.
+function server_cosmetics.can_combine(name_a, entry_a, name_b, entry_b)
+	local groups_a = get_combine_groups(name_a, entry_a)
+	local groups_b = get_combine_groups(name_b, entry_b)
+
+	if #groups_a == 0 or #groups_b == 0 then
+		return false
+	end
+
+	for _, group_a in ipairs(groups_a) do
+		for _, group_b in ipairs(groups_b) do
+			if group_a == group_b then
+				return true
+			end
+		end
+	end
+
+	return false
+end
+
+--- Collects all combine groups declared for a registered cosmetic (definition + variants).
+local function get_cosmetic_combine_groups(name)
+	local cdef = server_cosmetics.cosmetics.entity_cosmetics[name] or
+		server_cosmetics.cosmetics.headwear[name]
+	if not cdef then
+		return {}
+	end
+
+	local groups, seen = {}, {}
+
+	local function merge(entry)
+		for _, group in ipairs(get_combine_groups(name, entry)) do
+			if not seen[group] then
+				seen[group] = true
+				groups[#groups + 1] = group
+			end
+		end
+	end
+
+	merge(cdef)
+	for key, variant in pairs(cdef) do
+		if key:sub(1, 1) ~= "_" and type(variant) == "table" then
+			merge(variant)
+		end
+	end
+
+	return groups
+end
+
+--- Returns a sorted list of cosmetic names that can be combined with `name`.
+function server_cosmetics.get_combinable_items(name)
+	local my_groups = get_cosmetic_combine_groups(name)
+	if #my_groups == 0 then
+		return {}
+	end
+
+	local mine = {}
+	for _, group in ipairs(my_groups) do
+		mine[group] = true
+	end
+
+	local result = {}
+	for _, category in ipairs({"entity_cosmetics", "headwear"}) do
+		for other in pairs(server_cosmetics.cosmetics[category]) do
+			if other ~= name and other:sub(1, 1) ~= "_" then
+				for _, group in ipairs(get_cosmetic_combine_groups(other)) do
+					if mine[group] then
+						result[#result + 1] = other
+						break
+					end
+				end
+			end
+		end
+	end
+
+	table.sort(result)
+
+	return result
+end
+
+--- Returns the list of worn entity cosmetics that should be rendered together.
+-- Cosmetics sharing at least one `_combine` group form a connected component and
+-- are rendered together. Items without any group are exclusive, and only one
+-- component is rendered when several incompatible ones are present (legacy data).
+function server_cosmetics.get_worn_entity_hats(current)
+	local worn = {}
+	local exclusive
+
+	for key, entry in pairs(current) do
+		if server_cosmetics.cosmetics.entity_cosmetics[key] then
+			if #get_combine_groups(key, entry) == 0 then
+				exclusive = exclusive or key
+			else
+				worn[#worn + 1] = key
+			end
+		end
+	end
+
+	if exclusive then
+		return {exclusive}
+	end
+
+	-- Union-find: join items that share at least one combine group.
+	local parent = {}
+	for _, name in ipairs(worn) do
+		parent[name] = name
+	end
+
+	local function find(name)
+		while parent[name] ~= name do
+			parent[name] = parent[parent[name]]
+			name = parent[name]
+		end
+		return name
+	end
+
+	for i = 1, #worn do
+		for j = i + 1, #worn do
+			if server_cosmetics.can_combine(worn[i], current[worn[i]], worn[j], current[worn[j]]) then
+				local root_i = find(worn[i])
+				local root_j = find(worn[j])
+				if root_i ~= root_j then
+					parent[root_j] = root_i
+				end
+			end
+		end
+	end
+
+	local components = {}
+	for _, name in ipairs(worn) do
+		local root = find(name)
+		components[root] = components[root] or {}
+		table.insert(components[root], name)
+	end
+
+	-- Prefer the largest component; tie-break by the smallest member name.
+	local best
+	for _, members in pairs(components) do
+		table.sort(members)
+		if not best or #members > #best or
+				(#members == #best and members[1] < best[1]) then
+			best = members
+		end
+	end
+
+	return best or {}
+end
+
 do
 	local current_year_num = tonumber(os.date("%Y"))
 	local current_year_key = tostring(current_year_num)
@@ -264,6 +480,7 @@ end
 include("hat.lua")
 include("commands.lua")
 
+-- pname -> { ObjectRef, ... } (one entity per worn entity cosmetic)
 local hatted = {}
 function server_cosmetics.update_entity_cosmetics(player, current)
 	player = PlayerObj(player)
@@ -272,30 +489,34 @@ function server_cosmetics.update_entity_cosmetics(player, current)
 	local pname = player:get_player_name()
 	if server_cosmetics.no_entity_attach[pname] then return end
 
-	local hatname = false
-	for key in pairs(current) do
-		for cosmetic in pairs(server_cosmetics.cosmetics.entity_cosmetics) do
-			if key == cosmetic then
-				hatname = key
-				break
+	server_cosmetics.remove_entity_cosmetics(player)
+
+	local entities = {}
+	for _, hatname in ipairs(server_cosmetics.get_worn_entity_hats(current)) do
+		local cdef = server_cosmetics.cosmetics.entity_cosmetics[hatname]
+		local worn = current[hatname]
+		local model, is_static = server_cosmetics.get_variant_visual(cdef, worn)
+
+		local hat = core.add_entity(player:get_pos(), "server_cosmetics:hat")
+		hat:set_attach(player, "Head", vector.new(0, 2, 0))
+		hat:set_properties({textures = worn.color, mesh = model})
+
+		local lent = hat:get_luaentity()
+		if lent then
+			if is_static then
+				lent.animr = nil
+			else
+				lent.animr = cdef._anims
 			end
 		end
+
+		entities[#entities + 1] = hat
 	end
 
-	if hatname then
-		local hat = core.add_entity(player:get_pos(), "server_cosmetics:hat")
-
-		local cdef = server_cosmetics.cosmetics.entity_cosmetics[hatname]
-		local model, is_static = server_cosmetics.get_variant_visual(cdef, current[hatname])
-		hat:set_attach(player, "Head", vector.new(0, 2, 0))
-		hat:set_properties({textures = current[hatname].color, mesh = model})
-		if is_static then
-			hat:get_luaentity().animr = nil
-		else
-			hat:get_luaentity().animr = cdef._anims
-		end
-
-		hatted[pname] = hat
+	if #entities > 0 then
+		hatted[pname] = entities
+	else
+		hatted[pname] = nil
 	end
 end
 
@@ -304,15 +525,70 @@ function server_cosmetics.remove_entity_cosmetics(player)
 	if not player then return end
 
 	local pname = player:get_player_name()
-	if hatted[pname] then
-		hatted[pname]:remove()
-		hatted[pname] = nil
+	local list = hatted[pname]
+	if not list then return end
+
+	if type(list) ~= "table" then -- tolerate the old single-entity format
+		list = {list}
+	end
+
+	for _, ent in ipairs(list) do
+		if ent and ent:get_pos() then
+			ent:remove()
+		end
+	end
+
+	hatted[pname] = nil
+end
+
+--- Removes already-worn head cosmetics that are incompatible with newly worn ones.
+-- Two head cosmetics may co-exist only if BOTH share the same `_combine` group.
+function server_cosmetics.resolve_cosmetic_conflicts(player, extra_clothing)
+	local current = ctf_cosmetics.get_extra_clothing(player)
+
+	local additions = {}
+	for key in pairs(extra_clothing) do
+		if key:sub(1, 1) ~= "_" and is_head_cosmetic(key) then
+			additions[#additions + 1] = key
+		end
+	end
+
+	if #additions == 0 then return end
+
+	local remove = extra_clothing._remove
+	if type(remove) ~= "table" then
+		remove = {}
+		extra_clothing._remove = remove
+	end
+
+	local marked = {}
+	for _, key in ipairs(remove) do
+		marked[key] = true
+	end
+
+	for _, new_key in ipairs(additions) do
+		local new_entry = extra_clothing[new_key]
+
+		for worn_key, worn_entry in pairs(current) do
+			if worn_key:sub(1, 1) ~= "_" and worn_key ~= new_key and
+					is_head_cosmetic(worn_key) and
+					not server_cosmetics.can_combine(new_key, new_entry, worn_key, worn_entry) then
+				if not marked[worn_key] then
+					remove[#remove + 1] = worn_key
+					marked[worn_key] = true
+				end
+			end
+		end
 	end
 end
 
 local old_set_extra_clothing = ctf_cosmetics.set_extra_clothing
-function ctf_cosmetics.set_extra_clothing(player, ...)
-	local ret = old_set_extra_clothing(player, ...)
+function ctf_cosmetics.set_extra_clothing(player, extra_clothing, ...)
+	if type(extra_clothing) == "table" then
+		server_cosmetics.resolve_cosmetic_conflicts(player, extra_clothing)
+	end
+
+	local ret = old_set_extra_clothing(player, extra_clothing, ...)
 
 	server_cosmetics.remove_entity_cosmetics(player)
 
@@ -367,6 +643,7 @@ core.register_on_leaveplayer(function(player)
 		hatted[pname] = nil
 	end
 	server_cosmetics.no_entity_attach[pname] = nil
+	server_cosmetics.remove_entity_cosmetics(player)
 end)
 
 ctf_api.register_on_new_match(function()
@@ -374,8 +651,23 @@ ctf_api.register_on_new_match(function()
 		for _, player in ipairs(core.get_connected_players()) do
 			local pname = player:get_player_name()
 			if not server_cosmetics.no_entity_attach[pname] then
-				local hat = hatted[pname]
-				if hat and not hat:get_pos() then
+				local worn = server_cosmetics.get_worn_entity_hats(
+					ctf_cosmetics.get_extra_clothing(player))
+				local entities = hatted[pname]
+
+				local needs_refresh = #worn > 0 and
+					(not entities or #entities ~= #worn)
+
+				if not needs_refresh and entities then
+					for _, ent in ipairs(entities) do
+						if not ent or not ent:get_pos() then
+							needs_refresh = true
+							break
+						end
+					end
+				end
+
+				if needs_refresh then
 					server_cosmetics.update_entity_cosmetics(player, ctf_cosmetics.get_extra_clothing(player))
 					core.log("action", "server_cosmetics: Hat entity for player " .. player:get_player_name() .. " unloaded. Re-adding... (on new match)")
 				end
@@ -396,18 +688,28 @@ end)
 -- end
 
 function server_cosmetics.can_use(player, clothing, color)
-	if not color then return false end
+	if type(color) ~= "string" or color:sub(1, 1) == "_" then return false end
+
+	-- Default (skin/hair/eyes) cosmetics are always available, but only if the
+	-- requested colour is actually registered.
+	local defaults = server_cosmetics.cosmetics.default_cosmetics[clothing]
+	if defaults then
+		return defaults[color] ~= nil
+	end
+
+	-- Entity/headwear cosmetics must be registered, including the worn variant.
+	-- This also prevents stale metadata (e.g. after a cosmetic was renamed or
+	-- removed) from being attached to the player.
+	local cdef = server_cosmetics.cosmetics.entity_cosmetics[clothing] or
+		server_cosmetics.cosmetics.headwear[clothing]
+	if not cdef or cdef[color] == nil then
+		return false
+	end
 
 	local meta = player:get_meta()
 
-	if (server_cosmetics.cosmetics.default_cosmetics[clothing] and
-	server_cosmetics.cosmetics.default_cosmetics[clothing][color]) or
-	meta:get_int("server_cosmetics:entity:"..clothing..":"..color) ~= 0 or
-	meta:get_int("server_cosmetics:headwear:"..clothing..":"..color) ~= 0 then
-		return true
-	else
-		return false
-	end
+	return meta:get_int("server_cosmetics:entity:"..clothing..":"..color) ~= 0 or
+		meta:get_int("server_cosmetics:headwear:"..clothing..":"..color) ~= 0
 end
 
 -- Legacy cosmetic format conversion

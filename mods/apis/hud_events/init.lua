@@ -314,3 +314,13 @@ function hud_events.new(player, def)
 		end
 	end
 end
+
+--- Broadcast a HUD event to every online player.
+--- Accepts the same `def` table (or plain string) as `hud_events.new()`.
+--- @param def table|string
+function hud_events.broadcast(def)
+	for _, player in ipairs(core.get_connected_players()) do
+		hud_events.new(player, def)
+	end
+end
+

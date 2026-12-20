@@ -47,13 +47,10 @@ sfinv.register_page("server_cosmetics:customize", {
 			}
 		}
 		local overlay_models = {}
-		local entity_cosmetics = server_cosmetics.cosmetics.entity_cosmetics
-		local active_entity_hat
+		local active_entity_hats = {}
 
-		for key in pairs(current) do
-			if entity_cosmetics and entity_cosmetics[key] then
-				active_entity_hat = key
-			end
+		for _, key in ipairs(server_cosmetics.get_worn_entity_hats(current)) do
+			active_entity_hats[key] = true
 		end
 
 		for category, contents in pairs(server_cosmetics.cosmetics) do
@@ -72,6 +69,27 @@ sfinv.register_page("server_cosmetics:customize", {
 
 				if #available_cosmetics >= 1 then
 					local element_name = string.format("%s:%s", category, ctype)
+					local tooltip_forms = ""
+					if server_cosmetics.cosmetics.entity_cosmetics[ctype] or
+							server_cosmetics.cosmetics.headwear[ctype] then
+						local combos = server_cosmetics.get_combinable_items(ctype)
+						local text
+						if #combos > 0 then
+							local readable = {}
+							for _, other in ipairs(combos) do
+								local odef = server_cosmetics.cosmetics.entity_cosmetics[other] or
+									server_cosmetics.cosmetics.headwear[other]
+								readable[#readable + 1] = (odef and odef._description) or HumanReadable(other)
+							end
+							text = "Can be combined with: " .. table.concat(readable, ", ")
+						else
+							text = "No other cosmetics to combine with"
+						end
+						tooltip_forms = string.format(
+							"tooltip[enable_%s;%s]\ntooltip[select_%s;%s]",
+							element_name, text, element_name, text
+						)
+					end
 
 					context["enable_"..element_name] = function(fields, enable)
 						if enable == "true" then
@@ -128,7 +146,7 @@ sfinv.register_page("server_cosmetics:customize", {
 								rotation = preview_rot or {0, 0},
 							})
 
-							if current[ctype] and ctype == active_entity_hat then
+							if current[ctype] and active_entity_hats[ctype] then
 								table.insert(overlay_models, {
 									mesh = variant_model,
 									texture = selected_texture,
@@ -148,13 +166,14 @@ sfinv.register_page("server_cosmetics:customize", {
 					cosmetic_forms = string.format([[%s
 						checkbox[0,%f;enable_%s;%s;%s]
 						dropdown[0,%f;%f;select_%s;%s;%d]
+											%s
 					]], cosmetic_forms,
 						--checkbox
 						pos, element_name, (cosmetics._prefix or "Enable ") .. (cosmetics._description or HumanReadable(ctype)),
 							current[ctype] and "true" or "false",
 						--dropdown
 						pos + 0.8, (FORMSIZE.x/2),
-							element_name, current[ctype] and table.concat(readable_available_cosmetics, ",") or "", selected
+							element_name, current[ctype] and table.concat(readable_available_cosmetics, ",") or "", selected, tooltip_forms
 					)
 
 					pos = pos + 1.8

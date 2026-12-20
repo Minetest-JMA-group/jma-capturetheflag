@@ -366,4 +366,4 @@ ctf_api.register_on_match_end(function()
 	end
 end)
 
-dofile(core.get_modpath(core.get_current_modname()).."/shop.lua")
+dofile(core.get_modpath("jma_hallows") .. "/items.lua")
