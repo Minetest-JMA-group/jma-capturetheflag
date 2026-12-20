@@ -4,8 +4,8 @@ local GRINCH_SKIN_PRICE = 30
 local MRS_CLAUS_SKIN_PRICE = 25
 local ELYSIUM_TICKET_PRICE = 5
 
+local GRINCH_SKIN_ID = 53
 local MRS_CLAUS_SKIN_ID = 54
-local GRINCH_SKIN_ID = 40
 local HAT_KEY = "server_cosmetics:entity:santa_hat:" .. os.date("%Y")
 
 seasonal_shop.configure({
