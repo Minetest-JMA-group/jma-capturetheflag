@@ -427,7 +427,7 @@ function xmas_event.deliver_gift(pos, node, puncher)
 
 	ctf_teams.hud_events_broadcast(teams, {
 		text = string.format(
-			"%s stealed %d of your present(s)!",
+			"%s stole %d of your present(s)!",
 			pname,
 			delivered
 		),
