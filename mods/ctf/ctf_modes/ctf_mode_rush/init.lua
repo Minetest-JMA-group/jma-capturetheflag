@@ -405,11 +405,14 @@ local function restore_all_players()
 	end
 	for _, player in ipairs(core.get_connected_players()) do
 		local name = player:get_player_name()
-		spectator.restore_state(player)
-		spectator.disable_vanish(player)
-		restore_player_max_hp(player)
-		if state.initial_team[name] then
-			ctf_teams.non_team_players[name] = nil
+		-- Do not touch Elysium plyers.
+		if not is_elysium_player(name) then
+			spectator.restore_state(player)
+			spectator.disable_vanish(player)
+			restore_player_max_hp(player)
+			if state.initial_team[name] then
+				ctf_teams.non_team_players[name] = nil
+			end
 		end
 		state.eliminated[name] = nil
 		state.revives_left[name] = nil
