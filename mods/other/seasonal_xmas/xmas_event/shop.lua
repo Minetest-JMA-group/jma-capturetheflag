@@ -23,6 +23,7 @@ seasonal_shop.register_item({
 	field = "buy_christmas_hat",
 	name = "Christmas Hat",
 	desc = "Wear this year's limited edition Christmas hat. Show it off in the Customize tab.",
+	event_item = true,
 	preview = {
 		mesh = "server_cosmetics_hat.b3d",
 		textures = "server_cosmetics_santa_hat_2026.png,blank.png",
@@ -46,6 +47,7 @@ seasonal_shop.register_item({
 	field = "buy_reindeer_antlers",
 	name = "Reindeer Antlers",
 	desc = "Christmas reindeer antlers! Show it off in the Customize tab.",
+	event_item = true,
 	preview = {
 		mesh = "server_cosmetics_reindeer_antlers.obj",
 		textures = "server_cosmetics_reindeer_antlers.png",
@@ -69,6 +71,7 @@ seasonal_shop.register_item({
 	field = "buy_grinch_skin",
 	name = "The Grinch",
 	desc = "Unlock The Grinch skin for your collection.",
+	event_item = true,
 	preview = {
 		mesh = "character.b3d",
 		textures = "character_the_grinch.png",
@@ -97,6 +100,7 @@ seasonal_shop.register_item({
 	field = "buy_mrs_claus_skin",
 	name = "Mrs. Claus",
 	desc = "Unlock the Mrs. Claus skin for your collection.",
+	event_item = true,
 	preview = {
 		mesh = "character.b3d",
 		textures = "character_mrs_claus.png",

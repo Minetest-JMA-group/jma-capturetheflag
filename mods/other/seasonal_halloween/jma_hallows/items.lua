@@ -1,26 +1,3 @@
-local function announce_completion(player)
-	local meta = player:get_meta()
-
-	if meta:get_int(jma_hallows.COMPLETED_KEY) == 1 then
-		return
-	end
-
-	local name = player:get_player_name()
-
-	if meta:get_int(jma_hallows.HAT_KEY) ~= 1
-	or not skins.player_has_skin(name, jma_hallows.SKIN_ID)
-	or not skins.player_has_skin(name, jma_hallows.SKIN_ID2) then
-		return
-	end
-
-	meta:set_int(jma_hallows.COMPLETED_KEY, 1)
-
-	core.chat_send_all(core.colorize("orange",
-		string.format(
-			"[Event] %s has collected all Halloween cosmetics and completed the event!",
-			name)))
-end
-
 seasonal_shop.configure({
 	title = "Pumpkin Shop",
 	page_id = "jma_hallows:shop",
@@ -29,13 +6,15 @@ seasonal_shop.configure({
 	currency_label = "pumpkin coins",
 	currency_image = "jma_hallows_coin.png",
 	description = "Collect pumpkin coins from the pumpkins and spend them on Halloween cosmetics.",
-	on_purchase_complete = announce_completion,
+	completion_key = jma_hallows.COMPLETED_KEY,
+	event_complete_msg = "[Event] %s has collected all Halloween cosmetics and completed the event!",
 })
 
 seasonal_shop.register_item({
 	field = "buy_hat",
 	name = "Hallows Hat",
 	desc = "Wear the limited edition Halloween hat. Show it off in the Customize tab.",
+	event_item = true,
 	preview = {
 		mesh = "server_cosmetics_hallows_hat2026.obj",
 		textures = "server_cosmetics_hallows_hat2026.png",
@@ -56,6 +35,7 @@ seasonal_shop.register_item({
 	field = "buy_skin",
 	name = "Warlock",
 	desc = "Unlock an exclusive Halloween skin for your collection.",
+	event_item = true,
 	preview = {
 		mesh = "character.b3d",
 		textures = "character_warlock.png",
@@ -76,6 +56,7 @@ seasonal_shop.register_item({
 	field = "buy_skin2",
 	name = "Dark Amethyst",
 	desc = "Unlock an exclusive Halloween skin for your collection.",
+	event_item = true,
 	preview = {
 		mesh = "character.b3d",
 		textures = "character_dark_amethyst.png",

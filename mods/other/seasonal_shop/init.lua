@@ -1,13 +1,15 @@
 seasonal_shop = {}
 
 local SHOP_ITEMS = {}
+local EVENT_ITEMS = {}
 local SHOP_FIELDS = {}
 local SHOP_CONFIG
 local esc = core.formspec_escape
 
 --- Register an item in the seasonal shop.
 --- Items require field, name, desc, preview, get_price, is_owned, grant,
---- already_owned_msg, and success_msg.
+--- already_owned_msg, and success_msg. Set `event_item = true` for the rewards
+--- that must all be owned for the event to be considered completed.
 function seasonal_shop.register_item(item)
 	assert(type(item) == "table", "shop item must be a table")
 	assert(type(item.field) == "string" and item.field:match("^[%w_]+$"),
@@ -23,6 +25,8 @@ function seasonal_shop.register_item(item)
 	assert(type(item.already_owned_msg) == "string",
 		"shop item already_owned_msg must be a string")
 	assert(type(item.success_msg) == "string", "shop item success_msg must be a string")
+	assert(item.event_item == nil or type(item.event_item) == "boolean",
+		"shop item event_item must be a boolean")
 
 	if item.preview.type == "image" then
 		assert(type(item.preview.image) == "string",
@@ -38,6 +42,9 @@ function seasonal_shop.register_item(item)
 
 	SHOP_FIELDS[item.field] = true
 	SHOP_ITEMS[#SHOP_ITEMS + 1] = item
+	if item.event_item then
+		EVENT_ITEMS[#EVENT_ITEMS + 1] = item
+	end
 end
 
 --- Returns the player's current shop balance.
@@ -123,6 +130,38 @@ local function notify(player, color, text)
 		core.colorize(color, "[" .. SHOP_CONFIG.title .. "] " .. text))
 end
 
+local function completed_meta_key()
+	return SHOP_CONFIG.completion_key
+		or (SHOP_CONFIG.currency_key .. ":event_completed")
+end
+
+--- Announces the event completion in the global chat once the player owns
+--- every item registered with `event_item = true`.
+--- @param player ObjectRef
+local function announce_event_completion(player)
+	if #EVENT_ITEMS == 0 then
+		return
+	end
+
+	local meta = player:get_meta()
+	local key = completed_meta_key()
+	if meta:get_int(key) == 1 then
+		return
+	end
+
+	for _, item in ipairs(EVENT_ITEMS) do
+		if not item.is_owned(player) then
+			return
+		end
+	end
+
+	meta:set_int(key, 1)
+	local msg = SHOP_CONFIG.event_complete_msg
+		or "[Event] %s has collected all event rewards and completed the event!"
+	core.chat_send_all(core.colorize("orange",
+		string.format(msg, player:get_player_name())))
+end
+
 --- @param player ObjectRef
 --- @param item table catalogue entry from SHOP_ITEMS
 local function try_purchase(player, item)
@@ -143,6 +182,7 @@ local function try_purchase(player, item)
 	seasonal_shop.remove_balance(player, price)
 	item.grant(player)
 	notify(player, "#20bf5c", item.success_msg)
+	announce_event_completion(player)
 	if SHOP_CONFIG.on_purchase_complete then
 		SHOP_CONFIG.on_purchase_complete(player)
 	end
@@ -254,6 +294,12 @@ function seasonal_shop.configure(config)
 	assert(config.on_purchase_complete == nil
 		or type(config.on_purchase_complete) == "function",
 		"on_purchase_complete must be a function")
+	assert(config.event_complete_msg == nil
+		or type(config.event_complete_msg) == "string",
+		"event_complete_msg must be a string")
+	assert(config.completion_key == nil
+		or (type(config.completion_key) == "string" and config.completion_key ~= ""),
+		"completion_key must be a non-empty string")
 
 	SHOP_CONFIG = config
 	register_shop(config)
