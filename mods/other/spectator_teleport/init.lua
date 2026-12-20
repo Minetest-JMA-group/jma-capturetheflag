@@ -51,7 +51,8 @@ local function build_sorted_teammates(my_name, my_team)
 		local pname = p:get_player_name()
 		if pname ~= my_name then
 			local team = get_player_team(pname)
-			if observe_all or (team == my_team and team ~= nil) then
+			-- Only players that belong to a team may be spectated.
+			if team ~= nil and (observe_all or team == my_team) then
 				local player_obj = core.get_player_by_name(pname)
 				if player_obj then
 					table.insert(teammates, {name = pname, score = get_player_score(pname)})

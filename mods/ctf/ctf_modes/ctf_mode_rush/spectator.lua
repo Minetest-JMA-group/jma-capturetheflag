@@ -116,7 +116,8 @@ local function get_all_alive_players()
 	for _, team_players in pairs(state.alive_players or {}) do
 		for pname in pairs(team_players) do
 			local obj = core.get_player_by_name(pname)
-			if obj and obj:get_hp() > 0 then
+			-- Only players that still belong to a team may be spectated.
+			if obj and obj:get_hp() > 0 and ctf_teams.get(pname) then
 				alive[pname] = true
 			end
 		end

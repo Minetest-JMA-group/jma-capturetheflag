@@ -381,6 +381,16 @@ local function restore_player_max_hp(player)
 	player:set_properties({ hp_max = 20 })
 end
 
+-- Undo every spectator-only change (vanish, attachment, meta, max hp) so that
+-- the player becomes visible again. state.eliminated is intentionally kept so
+-- that spectating can be restored when the player joins back during the match.
+local function reset_player_spectator_state(player, pname)
+	spectator.restore_state(player)
+	spectator.disable_vanish(player)
+	restore_player_max_hp(player)
+	state.vanish_active[pname] = nil
+end
+
 local function restore_all_players()
 	for name, _ in pairs(state.participants) do
 		if is_elysium_player(name) then
@@ -677,11 +687,7 @@ ctf_modebase.register_mode("rush", {
 			state.alive_players[team][pname] = nil
 		end
 
-		if not state.eliminated[pname] then
-			state.eliminated[pname] = nil
-		end
-
-		state.vanish_active[pname] = nil
+		reset_player_spectator_state(player, pname)
 		timer.clear_round_hud(pname)
 
 		if team then
@@ -808,6 +814,25 @@ ctf_modebase.register_mode("rush", {
 	get_chest_access = features.get_chest_access,
 })
 
+-- Spectators have no team, so ctf_modebase skips the mode's on_leaveplayer
+-- callback for them. Reset their spectator-only state on leave regardless,
+-- but keep state.eliminated so spectating is restored on rejoin.
+core.register_on_leaveplayer(function(player)
+	if ctf_modebase.current_mode ~= "rush" then
+		return
+	end
+	local pname = player:get_player_name()
+	if
+		not state.eliminated[pname]
+		and not state.vanish_active[pname]
+		and not spectator.get_spectator_state(player)
+	then
+		return
+	end
+	reset_player_spectator_state(player, pname)
+	timer.clear_round_hud(pname)
+end)
+
 -- Register elysium callbacks if elysium module is available
 if ctf_jma_elysium then
 	ctf_jma_elysium.register_on_prejoin(function(player)
@@ -868,15 +893,22 @@ core.register_on_joinplayer(function(player)
 		return
 	end
 	local spec_state = spectator.get_spectator_state(player)
-	if not spec_state or not spec_state.match then
-		return
-	end
-	if
-		not is_rush_active()
-		or not state.match_id
-		or spec_state.match ~= state.match_id
-	then
-		spectator.restore_state(player)
+	if spec_state and spec_state.match then
+		if
+			not is_rush_active()
+			or not state.match_id
+			or spec_state.match ~= state.match_id
+		then
+			spectator.restore_state(player)
+			return
+		end
+	elseif state.eliminated[name] and is_rush_active() and state.match_id then
+		-- Player left mid-match while spectating; restore the spectator state.
+		spec_state = {
+			match = state.match_id,
+			team = state.initial_team[name],
+		}
+	else
 		return
 	end
 
