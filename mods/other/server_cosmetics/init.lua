@@ -638,10 +638,6 @@ end)
 
 core.register_on_leaveplayer(function(player)
 	local pname = player:get_player_name()
-	if hatted[pname] then
-		hatted[pname]:remove()
-		hatted[pname] = nil
-	end
 	server_cosmetics.no_entity_attach[pname] = nil
 	server_cosmetics.remove_entity_cosmetics(player)
 end)
