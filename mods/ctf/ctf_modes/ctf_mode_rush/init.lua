@@ -841,6 +841,17 @@ if ctf_jma_elysium then
 		end
 		local name = player:get_player_name()
 
+		-- Spectators may enter Elysium: detach them from the observed player and
+		-- restore a normal visible state so no vanish/attachment state carries
+		-- over. state.eliminated is kept so they still spectate the round and
+		-- cannot leave Elysium until the match ends.
+		if state.eliminated[name] or state.vanish_active[name] then
+			player:set_detach()
+			player:set_camera({ mode = "first" })
+			player:set_camera({ mode = "any" })
+			reset_player_spectator_state(player, name)
+		end
+
 		-- Remove player from their team in rush mode first so we don't reattach to them
 		local player_team = ctf_teams.get(name)
 		for team, players in pairs(state.alive_players) do

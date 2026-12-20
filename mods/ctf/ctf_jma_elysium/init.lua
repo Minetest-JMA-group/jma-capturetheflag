@@ -332,7 +332,11 @@ function ctf_jma_elysium.can_player_join_elysium(name)
 		return false, S("You're a ghost, not a player! Can't join Elysium while dead.")
 	end
 
-	if player:get_attach() then
+	-- Spectators are attached to the player they observe, but should still be
+	-- allowed to enter Elysium. They get detached before joining.
+	local is_spectator = core.global_exists("ctf_mode_rush")
+		and ctf_mode_rush.is_spectator(name)
+	if player:get_attach() and not is_spectator then
 		return false, S("You cannot join Elysium while attached.")
 	end
 
@@ -509,6 +513,14 @@ function ctf_jma_elysium.detach(player)
 
 	if not ctx then
 		return false, S("You are not in Elysium.")
+	end
+
+	-- A player who entered Elysium as a rush spectator must stay until the
+	-- current match ends.
+	if core.global_exists("ctf_mode_rush")
+		and ctf_mode_rush.is_spectator(name)
+	then
+		return false, S("You cannot leave Elysium until the current match ends.")
 	end
 
 	if player:get_hp() == 0 then
