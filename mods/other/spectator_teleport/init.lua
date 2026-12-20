@@ -3,6 +3,9 @@ local S       = core.get_translator(modname)
 
 local TELEPORT_ITEM = "spectator_teleport:item"
 
+local SWITCH_COOLDOWN_TIME = 1
+local switch_cooldown = ctf_core.init_cooldowns()
+
 -- teleport_data[player_name] = {index = 1}
 local teleport_data = {}
 
@@ -109,6 +112,10 @@ local function on_teleport_item_use(itemstack, user)
 	if not user or not user:is_player() then return itemstack end
 
 	local pname    = user:get_player_name()
+
+	if switch_cooldown:get(user) then
+		return itemstack
+	end
 	local my_team  = get_player_team(pname)
 	local is_spec  = (my_team == nil)	-- true if player is currently a spectator
 
@@ -193,6 +200,7 @@ local function on_teleport_item_use(itemstack, user)
 	user:set_detach()
 	user:set_attach(target_player, "", vector.zero())
 	user:set_camera({mode = "third"})
+	switch_cooldown:set(user, SWITCH_COOLDOWN_TIME)
 
 
 	--  HUD feedback
