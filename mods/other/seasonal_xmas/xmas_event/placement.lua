@@ -5,10 +5,10 @@
 local GIFT_COUNT_PLAYERS_MIN = 1
 local GIFT_COUNT_PLAYERS_MAX = 30
 local GIFT_COUNT_MIN = 4
-local GIFT_COUNT_MAX = 45
-local GIFT_RADIUS = 8
+local GIFT_COUNT_MAX = 25
+local GIFT_RADIUS = 7
 local TREE_SEARCH_MIN_RADIUS = 5
-local TREE_SEARCH_MAX_RADIUS = 30
+local TREE_SEARCH_MAX_RADIUS = 20
 local TREE_CLEARANCE = 4
 -- Nothing may be placed inside this cube around the flag.
 local FLAG_DEAD_ZONE_RADIUS = 1

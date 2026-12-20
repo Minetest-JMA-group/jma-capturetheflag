@@ -33,7 +33,7 @@ local OTHER_TROPHY_COOLDOWN = ctf_core.init_cooldowns()
 
 -- A fresh wave of ordinary presents appears periodically during an active
 -- match. Delivered trophy presents are left untouched.
-local GIFT_RESPAWN_INTERVAL = 5 * 60
+local GIFT_RESPAWN_INTERVAL = 8 * 60
 local MAX_CARRY = 8
 
 local hud = mhud.init()
