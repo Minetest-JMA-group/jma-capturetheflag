@@ -7,7 +7,7 @@ local old_get_next_bounty = ctf_modebase.bounties.get_next_bounty
 local storage = core.get_mod_storage()
 local STORAGE_KEY = "rush_weekend_mode"
 
-local MAX_REVIVES = 1
+local MAX_REVIVES = 2
 local LAST_SURVIVOR_MAX_HP = 80
 
 local modpath = core.get_modpath(core.get_current_modname())
