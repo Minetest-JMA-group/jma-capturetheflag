@@ -153,7 +153,7 @@ ctf_modebase.register_mode("classes", {
 		["grenades:poison"] = { rarity = 0.1, max_stacks = 2 },
 
 		["default:water_source"] = { rarity = 0.2, max_stacks = 1 },
-		["easter_egg:egg"] = { rarity = 0.03, max_stacks = 1 },
+		["gingerbread:gingerbread_man"] = { rarity = 0.03, max_stacks = 1 },
 		["ctf_landmine:landmine"] = {
 			min_count = 1,
 			max_count = 8,
