@@ -518,9 +518,19 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 		return
 	end
 
-	-- Get inventories
+    -- Get inventories
 	local chest_inv = core.get_inventory({ type = "node", pos = pos })
+	-- Chest no longer exists (removed/replaced?)
+	if not chest_inv then
+		player_chest_positions[name] = nil
+		return
+	end
+
 	local player_inv = player:get_inventory()
+	if not player_inv then
+		return
+	end
+
 	local ammo_itemstring = "ctf_ranged:ammo"
 
 	local total_taken = ItemStack()
