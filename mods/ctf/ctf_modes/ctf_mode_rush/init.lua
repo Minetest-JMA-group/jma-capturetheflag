@@ -495,7 +495,7 @@ ctf_modebase.register_mode("rush", {
 		},
 		["ctf_healing:bandage"] = {
 			min_count = 1,
-			max_count = 3,
+			max_count = 1,
 			rarity = 0.35,
 			max_stacks = 2,
 		},
