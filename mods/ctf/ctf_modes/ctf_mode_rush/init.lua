@@ -435,6 +435,11 @@ ctf_modebase.register_mode("rush", {
 		noun = "base",
 		captured = "defeated",
 	},
+	is_bound_item = function(_, name)
+		if name == "spectator_teleport:item" or name == "teleport_coin:coin" then
+			return true
+		end
+	end,
 	-- Spectators may observe every living player, not only their own team
 	spectator_observe_all = true,
 	get_respawn_immunity_duration = function(player)
