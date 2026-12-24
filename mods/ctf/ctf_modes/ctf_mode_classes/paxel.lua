@@ -133,6 +133,8 @@ core.register_tool("ctf_mode_classes:support_paxel", {
 			else
 				core.item_place(itemstack, user, pointed_thing)
 			end
+		else
+			core.item_place(itemstack, user, pointed_thing)
 		end
 	end,
 })
