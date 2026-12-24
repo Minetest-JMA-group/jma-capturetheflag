@@ -17,7 +17,7 @@ local function is_passable(name)
 		return true
 	end
 
-	if name == "ignore" or name == "ctf_map:ignore" then
+	if name == "ignore" or name == "ctf_map:ignore" or name == "ctf_map:killnode" then
 		return false
 	end
 
