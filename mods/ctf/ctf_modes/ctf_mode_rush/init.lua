@@ -493,12 +493,7 @@ ctf_modebase.register_mode("rush", {
 			rarity = 0.3,
 			max_stacks = 2,
 		},
-		["ctf_healing:bandage"] = {
-			min_count = 1,
-			max_count = 3,
-			rarity = 0.35,
-			max_stacks = 2,
-		},
+		["ctf_healing:bandage"] = { rarity = 0.35, max_stacks = 2 },
 		["ctf_healing:medkit"] = { rarity = 0.07, max_stacks = 1 },
 		["grenades:frag"] = { rarity = 0.18, max_stacks = 2 },
 		["grenades:smoke"] = { rarity = 0.2, max_stacks = 2 },
