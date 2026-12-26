@@ -89,6 +89,9 @@ local messages = {
 	S("Consider joining our Discord server at @1", DISCORD_SERVER),
 	"You can press sneak while jumping to jump up two blocks.",
 	S("Use /donate <playername> <score> to reward a teammate for their work."),
+	S(
+		"Match ended and you didn't had the time to donate to your teammate ? Use /donate <player> <score> during build time to donate score from the previous match."
+	),
 	"A medic and knight working together can wreak havoc on the enemy team(s).",
 	S(
 		"You receive score for returning dropped items in the battlefield back to team chest."
@@ -123,7 +126,7 @@ local messages = {
 	S("Use /b to translate the last message to your preferred language"),
 	--other
 	S(
-		"Want to send a nice welcoming message with the 8 score gift? Use /wb <mode:technical modename> <playername>"
+		"Want to send a nice welcoming message with the 10 score gift? Use /wb <mode:technical modename> <playername>"
 	),
 	S("The chaos mode is active on weekends only."),
 	"You can claim the crown as a reward for joining our Discord server",
