@@ -72,12 +72,32 @@ local function rank(name, mode_name, mode_data, pname)
 		)
 	end
 
+	local place = mode_data.rankings.top:get_place(pname)
+
 	return_str = string.format(
-		"%s%s: %s\n",
+		"%s%s: %s\n\t",
 		return_str,
 		core.colorize("#63d437", "Place"),
-		core.colorize("#ffea00", mode_data.rankings.top:get_place(pname))
+		core.colorize("#ffea00", place)
 	)
+
+	if place and place > 1 then
+		local above = mode_data.rankings.top:get_top(place - 1)
+		local next_pname = above[1]
+		local next_rank = mode_data.rankings:get(next_pname)
+		if next_rank and next_rank.score then
+			local needed = next_rank.score - (prank.score or 0)
+			if needed < 0 then
+				needed = 0
+			end
+			return_str = string.format("%s%s: ~%s\n",
+				return_str,
+				core.colorize("#63d437",
+					"Score to next rank (" .. next_pname .. ")"),
+				core.colorize("#ffea00", math.round(needed))
+			)
+		end
+	end
 
 	return true, return_str
 end
