@@ -145,20 +145,46 @@ ctf_core.register_chatcommand_alias("capcoin", "cc", {
 })
 
 local donate_timer = {}
+local previous
 
 ctf_api.register_on_match_end(function()
 	donate_timer = {}
+
+	local current_mode = ctf_modebase:get_current_mode()
+	if not current_mode then
+		return
+	end
+
+	previous = {
+		teams = ctf_teams.player_team,
+		rankings = current_mode.rankings,
+		recent_rankings = current_mode.recent_rankings.players()
+	}
+end)
+
+ctf_api.register_on_match_start(function()
+	--if a player donate score right after the match end, the score is taken from the previous match and not the match
+	--that just ended because the above callback hasnt run yet. prevent this by clearing the old ranks on match start.
+	previous = nil
 end)
 
 core.register_chatcommand("donate", {
 	description = S(
-		"Donate your match score to your teammate\nCan be used only once in 10 minutes"
+		"Donate your match score to your teammate\nCan be used only once in 5 minutes"
 	),
 	params = "<playername> <score> [message]",
 	func = function(name, param)
 		local current_mode = ctf_modebase:get_current_mode()
-		if not current_mode or not ctf_modebase.match_started then
+
+		--allow donating score from the previous match during build time
+		local donate_old_score = not ctf_modebase.match_started
+
+		if not donate_old_score and not current_mode then
 			return false, S("The match hasn't started yet!")
+		end
+
+		if donate_old_score and not previous then
+			return false, S("Rankings from the previous match are not available yet!")
 		end
 
 		local pname, score, dmessage = string.match(param, "^(%S*) (%S*)(.*)$")
@@ -177,10 +203,12 @@ core.register_chatcommand("donate", {
 			return false, S("You should provide the player name!")
 		end
 
-		local cur_score = math.min(
-			current_mode.recent_rankings.get(name).score or 0,
-			(current_mode.rankings:get(name) or {}).score or 0
-		)
+		local cur_score
+		if not donate_old_score then
+			cur_score = current_mode.recent_rankings.get(name).score or 0
+		else
+			cur_score = (previous.recent_rankings[name] or {}).score or 0
+		end
 
 		if score == "-1" then
 			score = "50%"
@@ -214,14 +242,25 @@ core.register_chatcommand("donate", {
 			return false, S("You cannot donate to yourself!")
 		end
 
-		local team = ctf_teams.get(pname)
-
-		if not team then
-			return false, S("Player @1 is not online!", pname)
+		local team
+		if not donate_old_score then
+			team = ctf_teams.get(pname)
+		else
+			team = previous.teams[pname]
 		end
 
-		if team ~= ctf_teams.get(name) then
-			return false, S("Player @1 is not on your team!", pname)
+		if not team then
+			return false, S("Player @1 is not online or not in a team!", pname)
+		end
+
+		if not donate_old_score then
+			if team ~= ctf_teams.get(name) then
+				return false, S("Player @1 is not on your team!", pname)
+			end
+		else
+			if team ~= previous.teams[name] then
+				return false, S("Player @1 is not on your team!", pname)
+			end
 		end
 
 		if score > cur_score / 2 then
@@ -238,8 +277,19 @@ core.register_chatcommand("donate", {
 				)
 		end
 
-		current_mode.recent_rankings.add(pname, { score = score }, true)
-		current_mode.recent_rankings.add(name, { score = -score }, true)
+		if not donate_old_score then
+			current_mode.recent_rankings.add(pname, { score = score }, true)
+			current_mode.recent_rankings.add(name, { score = -score }, true)
+		else
+			previous.rankings:add(pname, { score = score }, true)
+			previous.rankings:add(name, { score = -score }, true)
+
+			--update recent_rankings to prevent from infinite score donations
+			previous.recent_rankings[pname].score = previous.recent_rankings[pname].score +
+				score
+			previous.recent_rankings[name].score = previous.recent_rankings[name].score -
+				score
+		end
 
 		if
 			dmessage ~= ""
