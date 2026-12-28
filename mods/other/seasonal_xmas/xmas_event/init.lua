@@ -785,13 +785,6 @@ local function regenerate_gifts()
 		end
 	end
 
-	if spawned > 0 then
-		core.chat_send_all(core.colorize(
-			"orange",
-			"[Event] Fresh presents have appeared around the Christmas trees!"
-		))
-	end
-
 	core.log("action", string.format(
 		"[xmas_event] Respawned %d presents after %d minutes.",
 		spawned,
@@ -917,13 +910,6 @@ ctf_api.register_on_match_start(function()
 		xmas_event.update_hud(player)
 	end
 
-	core.chat_send_all(core.colorize(
-		"orange",
-		"[Event] The present hunt begins! You can only destroy ENEMY presents. "
-			.. "Deliver a stolen present to your own Christmas tree (left-click) "
-			.. "to earn 1 Xmas coin. Spend coins with /seasonal_shop. "
-			.. "Fresh presents appear every " .. algorithms.time_to_string(GIFT_RESPAWN_INTERVAL) .. "!"
-	))
 end)
 
 ctf_api.register_on_match_end(function()
