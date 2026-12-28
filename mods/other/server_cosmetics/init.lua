@@ -684,28 +684,18 @@ end)
 -- end
 
 function server_cosmetics.can_use(player, clothing, color)
-	if type(color) ~= "string" or color:sub(1, 1) == "_" then return false end
-
-	-- Default (skin/hair/eyes) cosmetics are always available, but only if the
-	-- requested colour is actually registered.
-	local defaults = server_cosmetics.cosmetics.default_cosmetics[clothing]
-	if defaults then
-		return defaults[color] ~= nil
-	end
-
-	-- Entity/headwear cosmetics must be registered, including the worn variant.
-	-- This also prevents stale metadata (e.g. after a cosmetic was renamed or
-	-- removed) from being attached to the player.
-	local cdef = server_cosmetics.cosmetics.entity_cosmetics[clothing] or
-		server_cosmetics.cosmetics.headwear[clothing]
-	if not cdef or cdef[color] == nil then
-		return false
-	end
+	if not color then return false end
 
 	local meta = player:get_meta()
 
-	return meta:get_int("server_cosmetics:entity:"..clothing..":"..color) ~= 0 or
-		meta:get_int("server_cosmetics:headwear:"..clothing..":"..color) ~= 0
+	if (server_cosmetics.cosmetics.default_cosmetics[clothing] and
+	server_cosmetics.cosmetics.default_cosmetics[clothing][color]) or
+	meta:get_int("server_cosmetics:entity:"..clothing..":"..color) ~= 0 or
+	meta:get_int("server_cosmetics:headwear:"..clothing..":"..color) ~= 0 then
+		return true
+	else
+		return false
+	end
 end
 
 -- Legacy cosmetic format conversion
