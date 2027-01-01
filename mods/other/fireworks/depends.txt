@@ -1,4 +1,0 @@
-default
-dye
-random_gifts
-ctf_api
